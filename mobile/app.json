@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "PatternVault",
+    "slug": "patternvault",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b0e14",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.patternvault",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Capture photos and videos directly into your encrypted vault without saving to the camera roll.",
+        "NSMicrophoneUsageDescription": "Record video audio directly into your encrypted vault.",
+        "NSPhotoLibraryUsageDescription": "Import photos and videos into your encrypted vault.",
+        "NSLocalNetworkUsageDescription": "Transfer an open vault directly to another device over local Wi-Fi without cloud storage."
+      }
+    },
+    "android": {
+      "package": "com.example.patternvault",
+      "allowBackup": false,
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "INTERNET",
+        "ACCESS_WIFI_STATE"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}

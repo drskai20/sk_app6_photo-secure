@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+mobile/node_modules/
+
+# Expo
+.expo/
+mobile/.expo/
+dist/
+web-build/
+
+# Logs & OS files
+*.log
+.DS_Store
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local

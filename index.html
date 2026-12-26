@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PatternVault — Local-First Zero-Knowledge Vault</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>PatternVault</h1>
+          <p class="subtitle">Local-first AES-256-GCM · PBKDF2-SHA256 · Zero accounts or servers</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill" id="pill-state">Locked</span>
+        <span class="pill pill-subtle" id="pill-crypto">Web Crypto API</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left: Lock / Vault Workspace -->
+      <section class="panel" id="lock-view">
+        <div class="panel-head">
+          <h2>Unlock with 5×5 Pattern</h2>
+          <p class="muted">
+            Draw at least 4 nodes. Any different pattern silently derives a different key and opens an independent empty vault — no “wrong password” error is ever shown.
+          </p>
+        </div>
+
+        <div class="pattern-wrap">
+          <div class="pattern-board" id="pattern-board" aria-label="5 by 5 pattern grid">
+            <svg id="pattern-svg" viewBox="0 0 300 300" aria-hidden="true"></svg>
+          </div>
+          <div class="pattern-meta">
+            <div><span class="label">Nodes:</span> <code id="node-count">0</code></div>
+            <div><span class="label">Est. Entropy:</span> <code id="entropy-bits">0 bits</code></div>
+            <div><span class="label">PBKDF2 Rounds:</span>
+              <select id="iterations-select" aria-label="PBKDF2 iteration count">
+                <option value="100000">100,000 (fast demo)</option>
+                <option value="600000" selected>600,000 (recommended)</option>
+              </select>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="create-toggle" checked />
+              <span>Create vault slot if pattern has no existing vault</span>
+            </label>
+          </div>
+          <div class="button-row">
+            <button id="btn-clear-pattern" class="btn btn-secondary" type="button">Clear</button>
+            <button id="btn-unlock" class="btn btn-primary" type="button" disabled>Derive Key &amp; Open</button>
+          </div>
+          <p class="status-line" id="lock-status">Ready. Draw a pattern by dragging across the grid or clicking nodes.</p>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="vault-view">
+        <div class="panel-head vault-head">
+          <div>
+            <h2 id="vault-title">Vault Unlocked</h2>
+            <p class="muted" id="vault-subtitle">Decrypted master key lives only in memory and is discarded when you lock.</p>
+          </div>
+          <button id="btn-lock" class="btn btn-secondary" type="button">Lock &amp; Clear Key</button>
+        </div>
+
+        <div class="vault-actions">
+          <div class="card">
+            <h3>Encrypt Secret Note</h3>
+            <input id="note-title" type="text" placeholder="Title (encrypted inside metadata)" />
+            <textarea id="note-body" rows="3" placeholder="Sensitive note text..."></textarea>
+            <button id="btn-add-note" class="btn btn-primary" type="button">Encrypt &amp; Save Note</button>
+          </div>
+
+          <div class="card">
+            <h3>Encrypt File or Photo</h3>
+            <p class="muted small">Reads bytes locally, encrypts with a random 12-byte IV &amp; AES-256-GCM tag. Never uploaded.</p>
+            <input id="file-input" type="file" />
+            <button id="btn-add-file" class="btn btn-primary" type="button">Encrypt &amp; Save File</button>
+          </div>
+        </div>
+
+        <div class="card duress-card">
+          <div>
+            <h3>Duress Pattern</h3>
+            <p class="muted small">
+              Mark this vault’s pattern as your <strong>duress pattern</strong>. Drawing it later opens this harmless vault while overwriting all other local vault slots with CSPRNG noise.
+            </p>
+          </div>
+          <button id="btn-mark-duress" class="btn btn-danger" type="button">Set as Duress Vault</button>
+        </div>
+
+        <div class="items-section">
+          <h3>Stored Encrypted Items (<span id="item-count">0</span>)</h3>
+          <div id="items-list" class="items-list">
+            <p class="muted small">This vault is empty.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Live Crypto & Storage Evidence Inspector -->
+      <aside class="panel inspector">
+        <div class="panel-head">
+          <h2>Live Crypto Inspector</h2>
+          <p class="muted">Inspect what is derived in memory and what is actually written to <code>localStorage</code>.</p>
+        </div>
+
+        <div class="inspector-grid">
+          <div class="kv">
+            <span class="label">Session Mode</span>
+            <code id="insp-mode">locked</code>
+          </div>
+          <div class="kv">
+            <span class="label">Derived Slot Tag (16B)</span>
+            <code id="insp-tag">—</code>
+          </div>
+          <div class="kv">
+            <span class="label">Salt (16B)</span>
+            <code id="insp-salt">—</code>
+          </div>
+          <div class="kv">
+            <span class="label">Last Operation Time</span>
+            <code id="insp-time">—</code>
+          </div>
+          <div class="kv">
+            <span class="label">Duress Armed</span>
+            <code id="insp-duress">no</code>
+          </div>
+          <div class="kv">
+            <span class="label">Padded Key Slots</span>
+            <code id="insp-slots">6</code>
+          </div>
+        </div>
+
+        <div class="raw-storage">
+          <div class="raw-head">
+            <h3>Raw Persisted Store (Ciphertext Only)</h3>
+            <button id="btn-reset-store" class="btn btn-ghost" type="button">Wipe Store</button>
+          </div>
+          <pre id="raw-store-preview">{}</pre>
+        </div>
+
+        <div class="note-box">
+          <strong>Local-Only Security:</strong> All key derivation, AES-256-GCM encryption, and decryption run strictly in your browser using the standard Web Crypto API. No data or keys leave this device.
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
