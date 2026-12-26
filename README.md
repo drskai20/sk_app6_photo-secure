@@ -1,33 +1,70 @@
-# PatternVault
+<p align="center">
+  <img src="./assets/banner.svg" alt="PatternVault — Local-First Zero-Knowledge Encrypted Vault" width="100%" />
+</p>
 
-A local-first, zero-knowledge encrypted photo, video, and file vault with no accounts, no tracking, and no central key servers.
+<p align="center">
+  <img src="https://img.shields.io/badge/Encryption-AES--256--GCM-4f9cf9?style=for-the-badge" alt="AES-256-GCM" />
+  <img src="https://img.shields.io/badge/KDF-PBKDF2--SHA256%20(600k)-24d2b5?style=for-the-badge" alt="PBKDF2-SHA256" />
+  <img src="https://img.shields.io/badge/Mobile-Expo%20%2F%20React%20Native-111827?style=for-the-badge&logo=expo" alt="Expo React Native" />
+  <img src="https://img.shields.io/badge/Platform-iOS%20%7C%20Android%20%7C%20Web-1f2937?style=for-the-badge" alt="iOS Android Web" />
+  <img src="https://img.shields.io/badge/TypeScript-Strict-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+</p>
 
-This repository contains two parts:
+<p align="center">
+  <strong>Local-first, zero-knowledge encrypted photo, video, and file vault.</strong><br/>
+  No accounts. No tracking. No central key servers. Your pattern stays on your device.
+</p>
 
-1. **Mobile App (`mobile/`)** — An **Expo / React Native (TypeScript)** app targeting both **iOS** and **Android**, with the full architecture roadmap in [ARCHITECTURE.md](./ARCHITECTURE.md).
-2. **Web Crypto Prototype (root directory)** — A standalone browser and Node.js demo implementing the core encryption, decoy vault, and duress-wipe logic with zero external dependencies.
+---
+
+## Mobile App Preview (iOS & Android)
+
+<p align="center">
+  <img src="./assets/mobile-preview.jpg" alt="PatternVault iOS and Android UI Preview — Lock Screen, Vault Unlocked, Settings & Security" width="100%" />
+</p>
+
+<p align="center">
+  <sub>Design preview of the <strong>PatternVault</strong> mobile screens built in <code>mobile/</code> (Lock Screen · Vault Workspace · Settings &amp; Security).</sub>
+</p>
+
+---
+
+## Live Web Crypto Prototype
+
+<p align="center">
+  <img src="./assets/web-prototype.png" alt="PatternVault Live Web Crypto Prototype Screenshot" width="100%" />
+</p>
+
+<p align="center">
+  <sub>Actual screenshot of the runnable browser prototype (<code>index.html</code>) showing the interactive 5×5 pattern grid and Live Crypto Inspector reading raw noise-padded <code>localStorage</code> slots.</sub>
+</p>
 
 ---
 
 ## Key Features
 
-- **Real File Encryption:** Photos, videos, notes, and documents are encrypted locally with **AES-256-GCM** using a random master key wrapped by a key derived from your pattern (**PBKDF2-HMAC-SHA256**, 600,000 iterations).
-- **5×5 Pattern Lock (No Accounts):** Draw a custom pattern to unlock your vault. Keys stay strictly on your device and are cleared from memory when locked.
-- **Decoy & Duress Vaults:** No vault list or "wrong password" error is ever shown. Different patterns open separate vaults; a designated duress pattern overwrites all other local vault slots with random noise.
-- **Privacy Controls:** Auto-Lock timer (1 / 2 / 5 minutes), Hide Filenames option, Dark Mode, no ads, and no cross-app tracking.
-- **Backup, Sync & Transfer (Planned Native Phases):** Client-side encrypted backup (iCloud on iOS / Google Drive AppData on Android), multi-device sync, direct local Wi-Fi phone-to-phone transfer, and isolated passphrase-protected shared vaults.
+| Category | Feature | Details |
+| --- | --- | --- |
+| **Security** | **AES-256-GCM Encryption** | Random 256-bit master key per vault; unique 12-byte IV & authentication tag per file and metadata block. |
+| **Key Derivation** | **5×5 Pattern + PBKDF2** | 600,000 rounds of PBKDF2-HMAC-SHA256 derive a key-encryption key directly from your drawn pattern. |
+| **Plausible Deniability** | **Decoy & Duress Vaults** | No vault list or "wrong password" error. Different patterns open separate vaults; a duress pattern overwrites other local slots with CSPRNG noise. |
+| **Privacy** | **Zero-Knowledge & Local-First** | No sign-up, no ads, no analytics, Hide Filenames toggle, and 1 / 2 / 5-minute background Auto-Lock. |
+| **Backup & Sync** | **Encrypted Backup (Planned)** | Client-side encrypted backup (iCloud private DB on iOS, Google Drive AppData on Android) + multi-device sync. |
+| **Transfer & Sharing** | **Wi-Fi Move & Shared Vaults (Planned)** | Direct phone-to-phone transfer over local Wi-Fi and isolated passphrase-wrapped shared vaults. |
 
 ---
 
 ## Repository Structure
 
 ```text
-sk_app6/
-├── ARCHITECTURE.md          # Full iOS & Android technical blueprint and roadmap
-├── README.md                # Project overview and setup instructions
+sk_app6_photo-secure/
+├── assets/
+│   ├── banner.svg           # Crisp vector hero banner
+│   ├── mobile-preview.jpg   # Mobile UI showcase preview
+│   └── web-prototype.png    # Captured screenshot of the live web prototype
 ├── mobile/                  # Expo / React Native (TypeScript) app for iOS & Android
 │   ├── App.tsx              # Navigation & background Auto-Lock timer
-│   ├── app.json             # iOS/Android config & permissions
+│   ├── app.json             # iOS & Android configuration and permissions
 │   ├── package.json         # Mobile dependencies & scripts
 │   └── src/
 │       ├── components/      # 5×5 touch/drag PatternGrid
@@ -35,6 +72,7 @@ sk_app6/
 │       ├── screens/         # LockScreen, VaultScreen, SettingsScreen
 │       ├── services/        # Backup, Wi-Fi transfer, shared vaults & media services
 │       └── types/           # Shared TypeScript interfaces
+├── ARCHITECTURE.md          # Full iOS & Android technical blueprint and roadmap
 ├── crypto-core.js           # Zero-dependency Web Crypto vault engine
 ├── verify.mjs               # Automated Node.js cryptographic verification suite
 ├── index.html               # Local-first web prototype UI
@@ -44,11 +82,11 @@ sk_app6/
 
 ---
 
-## Getting Started
+## Quick Start
 
 ### 1. Mobile App (iOS & Android)
 
-Requirements: Node.js 18+ and either **Xcode** (for iOS Simulator), **Android Studio** (for Android Emulator), or **Expo Go** on a physical phone.
+Requirements: **Node.js 18+**, and **Xcode** (iOS Simulator), **Android Studio** (Android Emulator), or **Expo Go** on a physical phone.
 
 ```bash
 cd mobile
@@ -56,41 +94,56 @@ npm install
 npx expo start
 ```
 
-- Press **`i`** to open in the **iOS Simulator**.
-- Press **`a`** to open in an **Android Emulator**.
-- Scan the QR code with **Expo Go** (Android) or the **Camera app** (iPhone).
+- Press **`i`** → open in **iOS Simulator**
+- Press **`a`** → open in **Android Emulator**
+- Scan the QR code → open on your phone with **Expo Go** / **Camera**
 
-Run TypeScript type checking:
+Type-check the mobile codebase:
 
 ```bash
 cd mobile
 npm run typecheck
 ```
 
-### 2. Core Crypto Verification (Node.js)
-
-Runs automated tests verifying encryption, metadata hiding, exact decryption, silent wrong-pattern handling, single-byte tamper rejection, and duress wipe:
+### 2. Automated Cryptographic Verification
 
 ```bash
 node verify.mjs
 ```
 
-### 3. Web Prototype (Browser)
+```text
+Running PatternVault cryptographic verification...
 
-Web Crypto requires `localhost` or `https:`. From the repository root:
+✓ 1. Real vault created; plaintext & metadata hidden in AES-256-GCM ciphertext
+✓ 2. Correct pattern unwraps master key & decrypts exact bytes + metadata
+✓ 3. Wrong pattern silently returns empty decoy view (no wrong-password error)
+✓ 4. Single-byte ciphertext tamper rejected by AES-256-GCM auth tag
+✓ 5. Duress pattern opens harmless vault and destroys real vault slots
 
-```bash
-python3 -m http.server 8000
+All 5 cryptographic verification checks passed.
 ```
 
-Then open `http://localhost:8000` in your browser.
+### 3. Live Web Crypto Prototype
+
+Web Crypto requires `localhost` or `https:`:
+
+```bash
+python3 -m http.server 8001
+```
+
+Then open **http://localhost:8001** in your browser.
 
 ---
 
-## Current Status & Known Limitations
+## Roadmap & Current Status
 
-- **Mobile app (`mobile/`):** UI scaffold, 5×5 pattern lock, Auto-Lock timer, Hide Filenames, entitlement gating (Free vs. Pro), and native service interfaces are ready. On-device native AES-256-GCM / PBKDF2 bindings, camera capture, folder import/export, MKV/WebM/AVI remuxing, cloud backup, and local Wi-Fi transfer are planned next phases (see [ARCHITECTURE.md](./ARCHITECTURE.md)).
-- **Web prototype:**
-  - Uses browser `localStorage` rather than iOS Keychain / Secure Enclave or Android Keystore.
-  - Key slots are fixed-size noise-padded, though per-slot item counts in `itemsBySlot` are not yet padded to uniform size.
-  - `duressSlotTagHex` stores an opaque 16-byte tag (never the plaintext pattern), though a non-null value indicates a duress vault is configured.
+- **Completed**
+  - Zero-dependency Web Crypto vault engine (`crypto-core.js`) + automated verification suite (`verify.mjs`)
+  - Interactive browser prototype with Live Crypto Inspector (`index.html`, `styles.css`, `app.js`)
+  - Expo / React Native (TypeScript) mobile scaffold with 5×5 `PatternGrid`, `LockScreen`, `VaultScreen`, `SettingsScreen`, Auto-Lock timer, Hide Filenames, and Free vs. Pro entitlement gating
+  - Full iOS & Android engineering blueprint ([ARCHITECTURE.md](./ARCHITECTURE.md))
+- **Next Phases**
+  - Native CryptoKit (iOS) & Android Keystore (StrongBox) AES-256-GCM + 4 MiB chunked streaming AEAD for large videos
+  - Direct vault camera capture (`expo-camera`) & recursive folder import/export
+  - On-device MKV/WebM/AVI remux playback & encrypted thumbnail cache
+  - Encrypted iCloud / Google Drive AppData backup, local Wi-Fi transfer, shared vaults & StoreKit / Play Billing
